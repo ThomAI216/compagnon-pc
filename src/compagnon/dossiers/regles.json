@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "dossier_range": "Rangé",
+  "dossier_a_verifier": "À vérifier",
+  "minutes_de_repos": 10,
+  "categories": {
+    "Photos": ["jpg", "jpeg", "png", "heic", "heif", "webp", "gif", "bmp", "tif", "tiff", "dng", "arw", "cr2", "cr3", "nef", "orf", "rw2"],
+    "Vidéos": ["mp4", "mov", "avi", "mkv", "m4v", "3gp", "wmv", "mts"],
+    "Musique": ["mp3", "m4a", "wav", "flac", "ogg", "opus", "wma", "aac"],
+    "Documents": ["pdf", "doc", "docx", "odt", "rtf", "txt", "xls", "xlsx", "ods", "csv", "ppt", "pptx", "pps", "ppsx", "odp", "epub"],
+    "Archives": ["zip", "rar", "7z"]
+  },
+  "par_annee": ["Photos", "Vidéos"],
+  "a_verifier": [
+    { "extensions": ["exe", "msi"], "jours": 90, "raison": "ancien programme d'installation" },
+    { "extensions": ["crdownload", "part", "partial"], "jours": 30, "raison": "téléchargement jamais terminé" }
+  ],
+  "dossiers_intouchables": [".git", "node_modules", "$RECYCLE.BIN", "AppData"],
+  "marques_de_programme": ["exe", "dll", "sln", "lrcat"]
+}

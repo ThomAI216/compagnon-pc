@@ -1,0 +1,34 @@
+name: tests
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run pytest -q
+      - name: Installer comme sur le vrai PC
+        shell: powershell
+        run: |
+          powershell -ExecutionPolicy Bypass -File windows\installer.ps1
+          if ($LASTEXITCODE) { exit 1 }
+          $pret = $false
+          foreach ($i in 1..60) {
+            try { if ((Invoke-RestMethod http://127.0.0.1:8178/health).status -eq 'ok') { $pret = $true; break } } catch {}
+            Start-Sleep 1
+          }
+          if (-not $pret) { Get-Content "$env:LOCALAPPDATA\Compagnon\voix.log"; throw 'la voix ne démarre pas' }
+          $texte = curl.exe -s -F "file=@tests/calculatrice.wav" -F "language=fr" http://127.0.0.1:8178/inference
+          Write-Host $texte
+          if ($texte -notmatch 'calculatrice') { throw 'phrase non reconnue' }
+          $page = (Invoke-WebRequest http://127.0.0.1:8179/ -UseBasicParsing).Content
+          if ($page -notmatch 'Mes dossiers') { throw "l'écran ne s'ouvre pas" }
+          if ([Environment]::GetEnvironmentVariable('OPENSKY_WHISPER_PORT', 'User') -ne '8178') { throw 'port absent' }
+      - name: Tester avec le vrai modèle
+        run: uv sync --frozen && uv run pytest -q -m modele
