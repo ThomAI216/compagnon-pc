@@ -32,3 +32,7 @@ jobs:
           if ([Environment]::GetEnvironmentVariable('OPENSKY_WHISPER_PORT', 'User') -ne '8178') { throw 'port absent' }
       - name: Tester avec le vrai modèle
         run: uv sync --frozen && uv run pytest -q -m modele
+      - name: Journaux
+        if: failure()
+        shell: pwsh
+        run: Get-Content "$env:LOCALAPPDATA\Compagnon\*.log" -ErrorAction SilentlyContinue
